@@ -1,0 +1,39 @@
+---
+import { render } from 'astro:content'
+import Page from '../layouts/Page.astro'
+import { allPosts, longDate } from '../posts.js'
+
+// The newest post is open on the front page; the others are listed below it.
+const [latest, ...older] = await allPosts()
+const { Content } = latest ? await render(latest) : {}
+---
+
+<Page hue={latest?.data.hue}>
+  {
+    latest ? (
+      <article>
+        <h1><a href={`/posts/${latest.id}/`}>{latest.data.title}</a></h1>
+        <time datetime={latest.data.date.toISOString()}>{longDate(latest.data.date)}</time>
+        <Content />
+      </article>
+    ) : (
+      <h1>Write the first post in src/content/posts</h1>
+    )
+  }
+  {
+    older.length > 0 && (
+      <section class="older">
+        <h2>Earlier</h2>
+        <ul>
+          {older.map(({ id, data }) => (
+            <li style={`--hue: ${data.hue}`}>
+              <a href={`/posts/${id}/`}>{data.title}</a>
+              <p>{data.description}</p>
+              <time datetime={data.date.toISOString()}>{longDate(data.date)}</time>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</Page>
